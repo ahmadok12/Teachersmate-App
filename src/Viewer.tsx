@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
+import { Canvas, useFrame, useThree, type RootState, type ThreeEvent } from '@react-three/fiber'
 import { Grid, Html, OrbitControls } from '@react-three/drei'
 import * as THREE from 'three'
 import type { OrbitControls as OC } from 'three-stdlib'
@@ -8,6 +8,30 @@ import type { ModelDef, V3 } from './types'
 
 /** Lets UI outside the canvas read the current camera (for "Save view"). */
 export const cam: { get: null | (() => { pos: V3; target: V3 }) } = { get: null }
+
+/** Lets the drawing layer raycast the model and redraw as the camera moves. */
+export const scene3d: { get: null | (() => RootState); model: THREE.Object3D | null; frame: Set<() => void> } = {
+  get: null,
+  model: null,
+  frame: new Set(),
+}
+
+function Bridge() {
+  const get = useThree((s) => s.get)
+  useEffect(() => {
+    scene3d.get = get
+    return () => {
+      scene3d.get = null
+    }
+  }, [get])
+  // Mounted after the camera rig and controls, so the camera has settled for this frame.
+  useFrame(({ camera }) => {
+    if (!scene3d.frame.size) return
+    camera.updateMatrixWorld()
+    scene3d.frame.forEach((f) => f())
+  })
+  return null
+}
 
 function CameraRig() {
   const camera = useThree((s) => s.camera)
@@ -97,7 +121,7 @@ function Scene({ def }: { def: ModelDef }) {
     useStore.getState().goView({ pos: pos.toArray() as V3, target: target.toArray() as V3 })
   }
   return (
-    <group onClick={onClick} onDoubleClick={onDouble}>
+    <group ref={(g) => void (scene3d.model = g)} onClick={onClick} onDoubleClick={onDouble}>
       {p && <def.Component key={def.id} p={p} />}
     </group>
   )
@@ -123,6 +147,7 @@ export function Viewer({ def }: { def: ModelDef }) {
       <Pins model={def.id} />
       <OrbitControls makeDefault enableDamping dampingFactor={0.12} enabled={(tool === 'move' || tool === 'pin') && !radial} />
       <CameraRig />
+      <Bridge />
     </Canvas>
   )
 }

@@ -21,14 +21,16 @@ export const DRAW: Tool[] = ['pen', 'highlighter', 'arrow', 'laser', 'eraser']
 /** Picking a colour while on a tool that has no colour switches to the pen. */
 export const toolForColour = (tool: Tool): Tool => (tool === 'pen' || tool === 'highlighter' || tool === 'arrow' ? tool : 'pen')
 
-export type Action = 'undo' | 'redo' | 'clear'
+export type Action = 'undo' | 'redo' | 'clear' | 'stick'
 export type RadialItem = Tool | Action
 
 export const ACTIONS: { id: Action; label: string }[] = [
   { id: 'undo', label: 'Undo' },
   { id: 'redo', label: 'Redo' },
   { id: 'clear', label: 'Clear drawings' },
+  { id: 'stick', label: 'Stick drawings to the model' },
 ]
 
 export const RADIAL_ITEMS: { id: RadialItem; label: string }[] = [...TOOLS.map(({ id, label }) => ({ id, label })), ...ACTIONS]
 export const itemLabel = (id: RadialItem) => RADIAL_ITEMS.find((x) => x.id === id)?.label ?? id
+export const isAction = (id: RadialItem): id is Action => ACTIONS.some((a) => a.id === id)

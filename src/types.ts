@@ -37,7 +37,18 @@ export type Stroke = {
   tool: 'pen' | 'highlighter' | 'arrow'
   color: string
   width: number
-  pts: number[] // normalised x,y pairs (0..1 of surface)
+  pts: number[] // normalised x,y pairs (0..1 of surface); unused when `world` is set
+  /** Set when the stroke is stuck to the model: it turns, pans and zooms with it. */
+  world?: WorldInk
+}
+
+export type WorldInk = {
+  /** x,y,z per point, in scene space. */
+  p: number[]
+  /** Surface normal per point (0,0,0 where the point lies on the drawing plane, not the model). */
+  n: number[]
+  /** Camera distance when drawn, so the line thickens as you zoom in. */
+  d: number
 }
 
 export type Pin = { id: number; model: string; pos: V3; text: string }

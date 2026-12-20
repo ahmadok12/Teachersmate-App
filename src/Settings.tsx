@@ -25,7 +25,8 @@ function Toggle({ label, note, checked, onChange }: { label: string; note?: stri
 export function Settings() {
   const open = useStore((s) => s.settingsOpen)
   const r = useSettings((s) => s.radial)
-  const { setRadial, toggleItem, toggleColour, resetRadial } = useSettings.getState()
+  const stick = useSettings((s) => s.stick)
+  const { setStick, setRadial, toggleItem, toggleColour, resetRadial } = useSettings.getState()
   const dlg = useRef<HTMLDialogElement>(null)
   const [custom, setCustom] = useState('#ff4fd8')
 
@@ -45,6 +46,14 @@ export function Settings() {
         <h2 id="set-title">Settings</h2>
         <button className="icon sm" onClick={closeIt} aria-label="Close settings"><Icon name="close" size={18} /></button>
       </div>
+
+      <h3>Drawings</h3>
+      <Toggle
+        label="Stick drawings to the model"
+        note={stick ? 'Pen, highlighter and arrows stay on the model as it turns, moves and zooms. Shortcut: K.' : 'Pen, highlighter and arrows stay flat on the screen while the model turns underneath. Shortcut: K.'}
+        checked={stick}
+        onChange={setStick}
+      />
 
       <h3>Long-press menu</h3>
       <p className="set-note">Hold a finger still on the model or board to open a ring of annotation tools around it. The centre button opens the colours.</p>
