@@ -105,6 +105,7 @@ function Scene({ def }: { def: ModelDef }) {
 
 export function Viewer({ def }: { def: ModelDef }) {
   const tool = useStore((s) => s.tool)
+  const radial = useStore((s) => s.radialOpen)
   return (
     <Canvas
       shadows
@@ -120,7 +121,7 @@ export function Viewer({ def }: { def: ModelDef }) {
       <Grid position={[0, -0.03, 0]} args={[40, 40]} cellSize={1} sectionSize={5} cellColor="#262a31" sectionColor="#363c46" fadeDistance={45} infiniteGrid />
       <Scene def={def} />
       <Pins model={def.id} />
-      <OrbitControls makeDefault enableDamping dampingFactor={0.12} enabled={tool === 'move' || tool === 'pin'} />
+      <OrbitControls makeDefault enableDamping dampingFactor={0.12} enabled={(tool === 'move' || tool === 'pin') && !radial} />
       <CameraRig />
     </Canvas>
   )

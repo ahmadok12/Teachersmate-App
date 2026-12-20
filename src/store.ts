@@ -25,6 +25,9 @@ type State = {
   board: boolean
   libraryOpen: boolean
   panelOpen: boolean
+  /** The long-press annotation menu is showing. */
+  radialOpen: boolean
+  settingsOpen: boolean
   setModel: (id: string, defaults: Params, view: View) => void
   setParam: (k: string, v: number) => void
   set: (s: Partial<State>) => void
@@ -65,6 +68,8 @@ export const useStore = create<State>((set, get) => ({
   board: false,
   libraryOpen: false,
   panelOpen: true,
+  radialOpen: false,
+  settingsOpen: false,
   setModel: (id, defaults, view) =>
     set((s) => ({
       modelId: id,

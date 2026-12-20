@@ -1,24 +1,16 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useStore } from './store'
 import { CHAPTERS, MODELS, byId } from './library'
 import { Viewer, cam } from './Viewer'
 import { Annotate } from './Annotate'
 import { Icon } from './icons'
 import type { Tool } from './types'
+import { COLORS, DRAW, TOOLS, toolForColour } from './tools'
+import { RadialMenu } from './Radial'
+import { Settings } from './Settings'
 
-const TOOLS: { id: Tool; label: string; key: string }[] = [
-  { id: 'move', label: 'Rotate and move', key: 'v' },
-  { id: 'pin', label: 'Pin a note to the model', key: 'n' },
-  { id: 'pen', label: 'Pen', key: 'p' },
-  { id: 'highlighter', label: 'Highlighter', key: 'h' },
-  { id: 'arrow', label: 'Arrow', key: 'a' },
-  { id: 'laser', label: 'Laser pointer', key: 'l' },
-  { id: 'eraser', label: 'Eraser', key: 'e' },
-]
-const COLORS = ['#ff5a36', '#f5d547', '#51cf66', '#4dabf7', '#ffffff', '#15171b']
 const WIDTHS = [3, 6, 10]
 const SPEEDS = [0.25, 0.5, 1, 2]
-const DRAW: Tool[] = ['pen', 'highlighter', 'arrow', 'laser', 'eraser']
 
 function Library() {
   const modelId = useStore((s) => s.modelId)
@@ -87,7 +79,7 @@ function Toolbar() {
       </div>
       <div className="grp">
         {COLORS.map((c) => (
-          <button key={c} className={`swatch ${color === c ? 'on' : ''}`} style={{ background: c }} onClick={() => set({ color: c, tool: DRAW.includes(tool) && tool !== 'laser' && tool !== 'eraser' ? tool : 'pen' })} aria-label={`Colour ${c}`} />
+          <button key={c} className={`swatch ${color === c ? 'on' : ''}`} style={{ background: c }} onClick={() => set({ color: c, tool: toolForColour(tool) })} aria-label={`Colour ${c}`} />
         ))}
       </div>
       <div className="grp">
@@ -241,6 +233,7 @@ export default function App() {
   const labels = useStore((s) => s.showLabels)
   const panelOpen = useStore((s) => s.panelOpen)
   const m = byId(modelId)
+  const stage = useRef<HTMLElement>(null)
 
   useEffect(() => {
     const fromHash = () => {
@@ -252,6 +245,7 @@ export default function App() {
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).closest('input,textarea')) return
       const s = useStore.getState()
+      if (s.settingsOpen) return
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? s.redoStroke() : s.undo(); return }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); s.redoStroke(); return }
       if (e.ctrlKey || e.metaKey || e.altKey) return
@@ -299,10 +293,11 @@ export default function App() {
           <button className={`btn ${big ? 'on' : ''}`} onClick={() => set({ big: !big })} aria-pressed={big}><Icon name="screen" size={18} /><span>Large screen</span></button>
           <button className="btn" onClick={full} aria-label="Full screen"><Icon name="full" size={18} /><span>Full screen</span></button>
           <button className={`btn ${panelOpen ? 'on' : ''}`} onClick={() => set({ panelOpen: !panelOpen })} aria-pressed={panelOpen}><Icon name="info" size={18} /><span>Details</span></button>
+          <button className="btn" onClick={() => set({ settingsOpen: true })} aria-label="Settings" title="Settings"><Icon name="settings" size={18} /></button>
         </div>
       </header>
       <Library />
-      <main className="stage">
+      <main className="stage" ref={stage}>
         <div className={`split ${board ? 'two' : ''}`}>
           <div className="view3d">
             <Viewer def={m} />
@@ -321,6 +316,8 @@ export default function App() {
       </main>
       <Panel />
       <div className="scrim" onClick={() => set({ libraryOpen: false })} />
+      <RadialMenu stage={stage} />
+      <Settings />
     </div>
   )
 }

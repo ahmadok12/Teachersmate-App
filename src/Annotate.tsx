@@ -150,6 +150,7 @@ export function Annotate({ surface, active }: { surface: string; active: boolean
   }
   const onMove = (e: React.PointerEvent) => {
     if (!e.buttons && e.pointerType === 'mouse') return
+    if (useStore.getState().radialOpen) return
     const tool = useStore.getState().tool
     const evs = e.nativeEvent.getCoalescedEvents?.() ?? [e.nativeEvent]
     if (tool === 'laser') {
@@ -177,7 +178,8 @@ export function Annotate({ surface, active }: { surface: string; active: boolean
   const onUp = () => {
     const s = cur.current
     cur.current = null
-    if (s && s.pts.length >= 4) useStore.getState().addStroke(surface, s)
+    // A press held long enough to open the menu is not a drawing.
+    if (s && s.pts.length >= 4 && !useStore.getState().radialOpen) useStore.getState().addStroke(surface, s)
     else redraw()
   }
 

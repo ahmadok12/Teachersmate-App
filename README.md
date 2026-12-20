@@ -17,6 +17,8 @@ Stack: React + TypeScript + Vite, Three.js via React Three Fiber and drei, Zusta
 - `src/Viewer.tsx` – canvas, lights, orbit controls, camera views, pinned notes
 - `src/Annotate.tsx` – pen, highlighter, arrow, laser and eraser layer
 - `src/App.tsx` – layout, toolbar, library, details panel, keyboard shortcuts
+- `src/Radial.tsx` – long-press ring menu of annotation tools with expandable colours
+- `src/Settings.tsx`, `src/prefs.ts` – settings dialog and saved preferences (kept in the browser)
 - `src/store.ts` – app state
 
 ## Adding a model
@@ -26,3 +28,7 @@ Copy an existing file in `src/models/`, change its metadata and scene, and add i
 ## Keyboard shortcuts
 
 V rotate · N pin note · P pen · H highlighter · A arrow · L laser · E eraser · Space play/pause · Ctrl+Z undo · Esc back to rotate
+
+## Long-press menu
+
+Hold a finger (or the mouse button) still on the model or board for 1 second to open a ring of annotation tools around it; the centre button expands the colours. Slide onto an item and let go, or let go and tap. Settings (gear icon) controls on/off, hold time, mouse support, size, which tools and colours appear, and whether colours open straight away.
