@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 
 import { useStore } from './store'
 import { useSettings, type MenuSize } from './prefs'
 import { Icon } from './icons'
-import { itemLabel, toolForColour, type RadialItem } from './tools'
+import { isAction, itemLabel, toolForColour, type RadialItem } from './tools'
 import type { Tool } from './types'
 
 /** A press that drifts further than this (px) is a drag, not a hold. */
@@ -21,7 +21,6 @@ const SIZES: Record<MenuSize, { r: number; b: number }> = {
 type Open = { x: number; y: number; pointerId: number | null; held: boolean }
 type Pending = { x: number; y: number; pointerId: number }
 
-const isAction = (id: RadialItem): id is 'undo' | 'redo' | 'clear' => id === 'undo' || id === 'redo' || id === 'clear'
 const iconFor = (id: RadialItem) => (id === 'clear' ? 'trash' : id)
 
 /**
@@ -32,6 +31,7 @@ export function RadialMenu({ stage }: { stage: RefObject<HTMLElement | null> }) 
   const cfg = useSettings((s) => s.radial)
   const tool = useStore((s) => s.tool)
   const color = useStore((s) => s.color)
+  const stick = useSettings((s) => s.stick)
   const [pending, setPending] = useState<Pending | null>(null)
   const [open, setOpen] = useState<Open | null>(null)
   const [coloursOut, setColoursOut] = useState(false)
@@ -54,6 +54,7 @@ export function RadialMenu({ stage }: { stage: RefObject<HTMLElement | null> }) 
     else if (key === 'undo') s.undo()
     else if (key === 'redo') s.redoStroke()
     else if (key === 'clear') s.clear()
+    else if (key === 'stick') useSettings.getState().setStick(!useSettings.getState().stick)
     else s.set({ tool: key as Tool, editingPin: null })
     close()
   }
@@ -218,13 +219,14 @@ export function RadialMenu({ stage }: { stage: RefObject<HTMLElement | null> }) 
             <div className="radial-disc" style={{ width: (r + b / 2 + 8) * 2, height: (r + b / 2 + 8) * 2 }} />
             {items.map((id, i) => {
               const a = -Math.PI / 2 + (i / items.length) * Math.PI * 2
-              const on = !isAction(id) && tool === id
+              const toggle = id === 'stick'
+              const on = toggle ? stick : !isAction(id) && tool === id
               return (
                 <button
                   key={id}
                   data-key={id}
-                  role="menuitemradio"
-                  aria-checked={isAction(id) ? undefined : on}
+                  role={toggle ? 'menuitemcheckbox' : isAction(id) ? 'menuitem' : 'menuitemradio'}
+                  aria-checked={isAction(id) && !toggle ? undefined : on}
                   aria-label={itemLabel(id)}
                   title={itemLabel(id)}
                   className={`ri ${on ? 'on' : ''} ${hot === id ? 'hot' : ''}`}

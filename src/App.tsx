@@ -8,6 +8,7 @@ import type { Tool } from './types'
 import { COLORS, DRAW, TOOLS, toolForColour } from './tools'
 import { RadialMenu } from './Radial'
 import { Settings } from './Settings'
+import { useSettings } from './prefs'
 
 const WIDTHS = [3, 6, 10]
 const SPEEDS = [0.25, 0.5, 1, 2]
@@ -67,6 +68,7 @@ function Toolbar() {
   const tool = useStore((s) => s.tool)
   const color = useStore((s) => s.color)
   const width = useStore((s) => s.width)
+  const stick = useSettings((s) => s.stick)
   const { set, undo, redoStroke, clear } = useStore.getState()
   return (
     <div className="toolbar" role="toolbar" aria-label="Tools">
@@ -76,6 +78,17 @@ function Toolbar() {
             <Icon name={t.id} />
           </button>
         ))}
+      </div>
+      <div className="grp">
+        <button
+          className={`tool ${stick ? 'on' : ''}`}
+          onClick={() => useSettings.getState().setStick(!stick)}
+          title={stick ? 'Drawings stick to the model (K). Tap to draw flat on the screen.' : 'Drawings are flat on the screen (K). Tap to stick them to the model.'}
+          aria-label="Stick drawings to the model"
+          aria-pressed={stick}
+        >
+          <Icon name={stick ? 'stick' : 'screen'} />
+        </button>
       </div>
       <div className="grp">
         {COLORS.map((c) => (
@@ -207,6 +220,7 @@ function Panel() {
 
 function Hint() {
   const tool = useStore((s) => s.tool)
+  const stick = useSettings((s) => s.stick)
   const [seen, setSeen] = useState(false)
   useEffect(() => {
     const t = setTimeout(() => setSeen(true), 6000)
@@ -215,9 +229,9 @@ function Hint() {
   const text: Record<Tool, string> = {
     move: 'Drag to rotate · two fingers to move and zoom · double-tap to focus',
     pin: 'Tap the model to pin a note that turns with it',
-    pen: 'Draw on the screen',
-    highlighter: 'Highlight on the screen',
-    arrow: 'Drag to draw an arrow',
+    pen: stick ? 'Draw on the model; it turns with the model' : 'Draw on the screen',
+    highlighter: stick ? 'Highlight on the model; it turns with the model' : 'Highlight on the screen',
+    arrow: stick ? 'Drag to draw an arrow that turns with the model' : 'Drag to draw an arrow',
     laser: 'Point and drag; the trail fades',
     eraser: 'Tap or drag over a drawing to erase it',
   }
@@ -250,6 +264,7 @@ export default function App() {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); s.redoStroke(); return }
       if (e.ctrlKey || e.metaKey || e.altKey) return
       if (e.key === ' ') { e.preventDefault(); s.set({ playing: !s.playing }); return }
+      if (e.key.toLowerCase() === 'k') { useSettings.getState().setStick(!useSettings.getState().stick); return }
       const t = TOOLS.find((x) => x.key === e.key.toLowerCase())
       if (t) s.set({ tool: t.id })
       if (e.key === 'Escape') s.set({ tool: 'move', selected: null, editingPin: null })
@@ -301,7 +316,7 @@ export default function App() {
         <div className={`split ${board ? 'two' : ''}`}>
           <div className="view3d">
             <Viewer def={m} />
-            <Annotate key={m.id} surface={m.id} active={drawing} />
+            <Annotate key={m.id} surface={m.id} active={drawing} model />
             <Hint />
             <PlayBar />
           </div>

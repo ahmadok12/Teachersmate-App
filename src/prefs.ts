@@ -27,7 +27,7 @@ export const RADIAL_DEFAULTS: RadialSettings = {
   holdMs: 1000,
   mouse: true,
   size: 'medium',
-  items: ['move', 'pen', 'highlighter', 'arrow', 'laser', 'eraser', 'undo', 'clear'],
+  items: ['move', 'pen', 'highlighter', 'arrow', 'laser', 'eraser', 'undo', 'clear', 'stick'],
   colours: true,
   palette: [...COLORS],
   coloursOpen: false,
@@ -35,6 +35,9 @@ export const RADIAL_DEFAULTS: RadialSettings = {
 
 type SettingsState = {
   radial: RadialSettings
+  /** New drawings on a model stick to it (turn, pan and zoom with it) instead of staying flat on the screen. */
+  stick: boolean
+  setStick: (v: boolean) => void
   setRadial: (p: Partial<RadialSettings>) => void
   toggleItem: (id: RadialItem) => void
   toggleColour: (c: string) => void
@@ -47,6 +50,8 @@ export const useSettings = create<SettingsState>()(
   persist(
     (set) => ({
       radial: RADIAL_DEFAULTS,
+      stick: true,
+      setStick: (stick) => set({ stick }),
       setRadial: (p) => set((s) => ({ radial: { ...s.radial, ...p } })),
       toggleItem: (id) =>
         set((s) => {
@@ -66,7 +71,11 @@ export const useSettings = create<SettingsState>()(
     {
       name: 'teachersmate-settings',
       version: 1,
-      merge: (saved, cur) => ({ ...cur, radial: { ...RADIAL_DEFAULTS, ...(saved as Partial<SettingsState>)?.radial } }),
+      partialize: (s) => ({ radial: s.radial, stick: s.stick }),
+      merge: (saved, cur) => {
+        const v = saved as Partial<SettingsState> | undefined
+        return { ...cur, stick: v?.stick ?? cur.stick, radial: { ...RADIAL_DEFAULTS, ...v?.radial } }
+      },
     },
   ),
 )
